@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import cogni from '../../assets/cogni.png'
-import registerImg from '../../assets/register.png'
+import registerImg from '../../assets/Register.png'
 import { useAuth } from '../../context/AuthContext'
 
 export default function RegisterPage() {
