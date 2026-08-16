@@ -1,40 +1,37 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
 import EstudianteLayout from '../../components/EstudianteLayout'
 import { useAuth } from '../../context/AuthContext'
-import { perfilAPI } from '../../services/api'
+import { perfilLocal, actualizarPerfilLocal } from '../../services/localResultados'
 
 
 export default function PerfilPage() {
-  const navigate = useNavigate()
+  
   const [editando, setEditando] = useState(false)
   const [guardado, setGuardado] = useState(false)
 
   const { usuario } = useAuth()
 
-const [form, setForm] = useState({
-  nombre: '',
-  codigo: '',
-  carrera: '',
-  contrasenaActual: '',
-  contrasenaNueva: '',
-})
-
-// Cargar datos reales del backend
-useEffect(() => {
+const [form, setForm] = useState(() => {
   if (usuario?.id) {
-    perfilAPI(usuario.id)
-      .then(res => {
-        setForm(prev => ({
-          ...prev,
-          nombre: res.data.nombre,
-          codigo: res.data.codigo,
-          carrera: res.data.carrera || 'ingenieria_sistemas'
-        }))
-      })
-      .catch(err => console.error(err))
+    const datos = perfilLocal(usuario.id)
+    if (datos) {
+      return {
+        nombre: datos.nombre,
+        codigo: datos.codigo,
+        carrera: datos.carrera || 'ingenieria_sistemas',
+        contrasenaActual: '',
+        contrasenaNueva: '',
+      }
+    }
   }
-}, [usuario])
+  return {
+    nombre: '',
+    codigo: '',
+    carrera: '',
+    contrasenaActual: '',
+    contrasenaNueva: '',
+  }
+})
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -42,8 +39,7 @@ useEffect(() => {
 
   const handleGuardar = (e) => {
     e.preventDefault()
-    // Aquí irá la llamada al backend
-    console.log(form)
+    actualizarPerfilLocal(usuario.id, form.nombre, form.carrera)
     setEditando(false)
     setGuardado(true)
     setTimeout(() => setGuardado(false), 3000)

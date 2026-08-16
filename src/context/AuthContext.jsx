@@ -1,25 +1,22 @@
-import { createContext, useContext, useState, useEffect } from 'react'
-import { loginAPI, registroAPI } from '../services/api'
+import { createContext, useContext, useState } from 'react'
+import { loginLocal, registroLocal } from '../services/localAuth'
 
 const AuthContext = createContext()
 
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null)
-  const [cargando, setCargando] = useState(true)
-
-  // Al cargar la app, revisar si hay sesión guardada
-  useEffect(() => {
+  // Inicialización lazy: lee localStorage una sola vez, sin pasar por un efecto
+  const [usuario, setUsuario] = useState(() => {
     const token = localStorage.getItem('token')
     const user = localStorage.getItem('usuario')
     if (token && user) {
-      setUsuario(JSON.parse(user))
+      return JSON.parse(user)
     }
-    setCargando(false)
-  }, [])
+    return null
+  })
+  const [cargando] = useState(false)
 
   const login = async (codigo, password) => {
-    const res = await loginAPI({ codigo, password })
-    const data = res.data
+    const data = loginLocal(codigo, password)
 
     // Guardar token y datos del usuario
     localStorage.setItem('token', data.access_token)
@@ -39,8 +36,8 @@ export function AuthProvider({ children }) {
   }
 
   const registro = async (form) => {
-    const res = await registroAPI(form)
-    return res.data
+    const nuevoUsuario = registroLocal(form)
+    return nuevoUsuario
   }
 
   const logout = () => {
@@ -56,6 +53,7 @@ export function AuthProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext)
 }

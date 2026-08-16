@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import EstudianteLayout from '../../components/EstudianteLayout'
+import { useAuth } from '../../context/AuthContext'
+import { finalizarSesionLocal } from '../../services/localResultados'
+
 
 // ─── CONSTANTES ───────────────────────────────────────
 const PUNTOS_CALIBRACION = [
@@ -166,42 +169,42 @@ function Calibracion({ onTerminar, onCancelar }) {
   const webgazerRef = useRef(null)
 
   useEffect(() => {
-  let wg = null
+    let wg = null
 
-  const iniciar = async () => {
-    try {
-      const webgazer = await import('webgazer')
-      wg = webgazer.default
+    const iniciar = async () => {
+      try {
+        const webgazer = await import('webgazer')
+        wg = webgazer.default
 
-      wg.setRegression('ridge')
-      wg.setTracker('TFFacemesh')
-      wg.setGazeListener(() => {})
-      wg.begin()
+        wg.setRegression('ridge')
+        wg.setTracker('TFFacemesh')
+        wg.setGazeListener(() => {})
+        wg.begin()
 
-      setTimeout(() => {
-        if (wg) {
-          try { wg.showVideoPreview(true) } catch(e) {}
-          try { wg.showPredictionPoints(false) } catch(e) {}
-          webgazerRef.current = wg
-          setWebgazerListo(true)
-        }
-      }, 3000)
+        setTimeout(() => {
+          if (wg) {
+            try { wg.showVideoPreview(true) } catch (e) { void e }
+            try { wg.showPredictionPoints(false) } catch (e) { void e }
+            webgazerRef.current = wg
+            setWebgazerListo(true)
+          }
+        }, 3000)
 
-    } catch (err) {
-      console.error('Error WebGazer:', err)
-      setWebgazerListo(true)
+      } catch (err) {
+        console.error('Error WebGazer:', err)
+        setWebgazerListo(true)
+      }
     }
-  }
 
-  iniciar()
+    iniciar()
 
- return () => {
-  // NO llamar wg.end() aquí — WebGazer debe seguir corriendo para la sesión
-  if (wg) {
-    try { wg.showVideoPreview(false) } catch(e) {}
-  }
-}
-}, [])
+    return () => {
+      // NO llamar wg.end() aquí — WebGazer debe seguir corriendo para la sesión
+      if (wg) {
+        try { wg.showVideoPreview(false) } catch (e) { void e }
+      }
+    }
+  }, [])
 
 
   const handleClickPunto = (idx) => {
@@ -218,7 +221,7 @@ function Calibracion({ onTerminar, onCancelar }) {
             rect.top + rect.height / 2
           )
         }
-      } catch (e) {}
+      } catch (e) { void e }
     }
 
     const nuevos = [...puntosCompletados, idx]
@@ -341,14 +344,14 @@ function Calibracion({ onTerminar, onCancelar }) {
   )
 }
 
-function cerrarCamara(wg, stream) {
+function cerrarCamara(wg) {
   try {
     if (wg) {
       wg.showPredictionPoints(false)
       wg.clearGazeListener()
       wg.end()
     }
-  } catch (e) {}
+  } catch (e) { void e }
 
   // Detener tracks directamente del elemento video en el DOM
   try {
@@ -357,13 +360,13 @@ function cerrarCamara(wg, stream) {
       video.srcObject.getTracks().forEach(track => track.stop())
       video.srcObject = null
     }
-  } catch (e) {}
+  } catch (e) { void e }
 
   // Eliminar el contenedor de WebGazer
   try {
     const container = document.getElementById('webgazerVideoContainer')
     if (container) container.remove()
-  } catch (e) {}
+  } catch (e) { void e }
 }
 
 function finalizarSesionHelper(gazeData) {
@@ -407,103 +410,71 @@ function Sesion({ onTerminar, onCancelar }) {
   const gazeRef = useRef([])
   const webgazerRef = useRef(null)
   const timerRef = useRef(null)
-   const streamRef2 = useRef(null) 
 
- useEffect(() => {
-  const iniciar = async () => {
-    try {
-      const webgazer = await import('webgazer')
-      const wg = webgazer.default
-
-      // WebGazer ya está corriendo desde calibración, solo actualizamos
-      wg.setGazeListener((data, timestamp) => {
-        if (data) {
-          gazeRef.current.push({ x: data.x, y: data.y, t: timestamp })
-          setPuntosCapturados(prev => prev + 1)
-        }
-      })
-
-      try { wg.showVideoPreview(true) } catch(e) {}
-      try { wg.showPredictionPoints(true) } catch(e) {}
-      webgazerRef.current = wg
-
-    } catch (err) {
-      console.error('Error sesión WebGazer:', err)
-    }
+  // Se declara ANTES del useEffect que la usa (corrige "cannot access before declared")
+  const finalizarSesion = () => {
+    const metricas = finalizarSesionHelper(gazeRef.current)
+    cerrarCamara(webgazerRef.current)
+    setShowModal(true)
+    setTimeout(() => onTerminar(metricas), 3000)
   }
 
-  iniciar()
-  // Esperar a que WebGazer inyecte el video y mostrarlo
-const mostrarVideo = () => {
-  const container = document.getElementById('webgazerVideoContainer')
-  if (container) {
-    container.style.display = 'block'
-    container.style.visibility = 'visible'
-    container.style.opacity = '1'
-  } else {
-    setTimeout(mostrarVideo, 500)
-  }
-}
-setTimeout(mostrarVideo, 1000)
+  useEffect(() => {
+    const iniciar = async () => {
+      try {
+        const webgazer = await import('webgazer')
+        const wg = webgazer.default
 
+        // WebGazer ya está corriendo desde calibración, solo actualizamos
+        wg.setGazeListener((data, timestamp) => {
+          if (data) {
+            gazeRef.current.push({ x: data.x, y: data.y, t: timestamp })
+            setPuntosCapturados(prev => prev + 1)
+          }
+        })
 
+        try { wg.showVideoPreview(true) } catch (e) { void e }
+        try { wg.showPredictionPoints(true) } catch (e) { void e }
+        webgazerRef.current = wg
 
-  timerRef.current = setInterval(() => {
-    setTiempo(prev => {
-      if (prev + 1 >= DURACION_SESION) {
-        clearInterval(timerRef.current)
-        finalizarSesion()
-        return DURACION_SESION
+      } catch (err) {
+        console.error('Error sesión WebGazer:', err)
       }
-      return prev + 1
-    })
-  }, 1000)
+    }
 
-  return () => {
-    clearInterval(timerRef.current)
-    cerrarCamara(webgazerRef.current, null)
-  }
-}, [])
-
- const finalizarSesion = () => {
-  const metricas = finalizarSesionHelper(gazeRef.current)
-  cerrarCamara(webgazerRef.current, null)
-  setShowModal(true)
-  setTimeout(() => onTerminar(metricas), 3000)
-}
-
-  const calcularMetricas = (datos) => {
-    if (datos.length < 2) return { fijaciones: 0, sacadas: 0, duracionMedia: 0 }
-
-    let fijaciones = 0
-    let sacadas = 0
-    let duraciones = []
-    let inicioFijacion = datos[0]?.t || 0
-
-    for (let i = 1; i < datos.length; i++) {
-      const dx = datos[i].x - datos[i - 1].x
-      const dy = datos[i].y - datos[i - 1].y
-      const dist = Math.sqrt(dx * dx + dy * dy)
-
-      if (dist < 50) {
-        if (i === datos.length - 1) {
-          fijaciones++
-          duraciones.push(datos[i].t - inicioFijacion)
-        }
+    iniciar()
+    // Esperar a que WebGazer inyecte el video y mostrarlo
+    const mostrarVideo = () => {
+      const container = document.getElementById('webgazerVideoContainer')
+      if (container) {
+        container.style.display = 'block'
+        container.style.visibility = 'visible'
+        container.style.opacity = '1'
       } else {
-        sacadas++
-        fijaciones++
-        duraciones.push(datos[i].t - inicioFijacion)
-        inicioFijacion = datos[i].t
+        setTimeout(mostrarVideo, 500)
       }
     }
+    setTimeout(mostrarVideo, 1000)
 
-    const duracionMedia = duraciones.length > 0
-      ? Math.round(duraciones.reduce((a, b) => a + b, 0) / duraciones.length)
-      : 0
+    timerRef.current = setInterval(() => {
+      setTiempo(prev => {
+        if (prev + 1 >= DURACION_SESION) {
+          clearInterval(timerRef.current)
+          finalizarSesion()
+          return DURACION_SESION
+        }
+        return prev + 1
+      })
+    }, 1000)
 
-    return { fijaciones, sacadas, duracionMedia }
-  }
+    return () => {
+      clearInterval(timerRef.current)
+      cerrarCamara(webgazerRef.current)
+    }
+    // Efecto de un solo montaje (cámara + timer): incluir finalizarSesion
+    // en las dependencias reiniciaría la cámara en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const pad = (n) => String(n).padStart(2, '0')
   const minutos = Math.floor(tiempo / 60)
@@ -635,8 +606,16 @@ setTimeout(mostrarVideo, 1000)
 // ─── RESULTADOS ───────────────────────────────────────
 function Resultado({ metricas }) {
   const navigate = useNavigate()
+  const { usuario } = useAuth()
   const perfil = (metricas?.duracionMedia ?? 0) > 250 ? 'Visual' : 'Verbal'
   const porcentaje = perfil === 'Visual' ? 87 : 62
+
+  // Guarda el resultado una sola vez al montar el componente
+  const [resultado] = useState(() =>
+    usuario?.id
+      ? finalizarSesionLocal(usuario.id, perfil, porcentaje, metricas)
+      : { confianza: 91 }
+  )
 
   return (
     <EstudianteLayout>
@@ -660,7 +639,7 @@ function Resultado({ metricas }) {
           <div className="text-center px-6 py-3 rounded-xl"
             style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
             <p className="text-xs" style={{ color: 'rgba(255,255,255,0.6)' }}>CONFIANZA</p>
-            <p className="text-3xl font-bold" style={{ color: '#9FE1CB' }}>91%</p>
+            <p className="text-3xl font-bold" style={{ color: '#9FE1CB' }}>{resultado.confianza}%</p>
             <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>CNN + XGBoost</p>
           </div>
         </div>

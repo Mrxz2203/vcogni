@@ -24,17 +24,17 @@ const handleSubmit = async (e) => {
   e.preventDefault()
   try {
     await registro({
-      nombre: form.nombre,
-      codigo: form.codigo,
-      password: form.contrasena,
-      rol: rol,
-      carrera: form.carrera || null
-    })
+  nombre: form.nombre,
+  codigo: form.codigo,
+  contrasena: form.contrasena,
+  rol: rol,
+  carrera: form.carrera || null
+})
     alert('Registro exitoso. Ahora inicia sesión.')
     navigate('/login')
-  } catch (err) {
-    alert('Error al registrarse. El código ya puede estar en uso.')
-  }
+  } catch {
+  alert('Error al registrarse. El código ya puede estar en uso.')
+}
 }
 
   return (
@@ -136,14 +136,14 @@ const handleSubmit = async (e) => {
                   onChange={handleChange}
                   className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
                 >
-                  <option value="">Universidad</option>
+                  <option value="">Ciencias de la comunicación</option>
                   <option value="ingenieria_sistemas">Ingeniería de Sistemas</option>
                   <option value="ingenieria_industrial">Ingeniería Industrial</option>
                   <option value="administracion">Administración</option>
                   <option value="contabilidad">Contabilidad</option>
                   <option value="derecho">Derecho</option>
                   <option value="medicina">Medicina</option>
-                  <option value="otra">Otra</option>
+                  <option value="otra">Otra carrera</option>
                 </select>
               )}
 

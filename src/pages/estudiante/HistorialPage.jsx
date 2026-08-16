@@ -1,30 +1,49 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import EstudianteLayout from '../../components/EstudianteLayout'
-
-// Data temporal — luego vendrá del backend
-const HISTORIAL_DATA = [
-  { id: 1, fecha: '20 may 2026', hora: '10:34 am', perfil: 'Visual', porcentaje: 87, confianza: 91, duracion: '3:12', fijaciones: 34, sacadas: 28, duracionMedia: 347 },
-  { id: 2, fecha: '10 may 2026', hora: '09:15 am', perfil: 'Visual', porcentaje: 82, confianza: 85, duracion: '3:05', fijaciones: 29, sacadas: 22, duracionMedia: 312 },
-  { id: 3, fecha: '02 may 2026', hora: '11:50 am', perfil: 'Verbal', porcentaje: 61, confianza: 78, duracion: '2:58', fijaciones: 18, sacadas: 31, duracionMedia: 198 },
-  { id: 4, fecha: '24 abr 2026', hora: '08:40 am', perfil: 'Visual', porcentaje: 79, confianza: 83, duracion: '3:20', fijaciones: 31, sacadas: 25, duracionMedia: 298 },
-  { id: 5, fecha: '15 abr 2026', hora: '10:05 am', perfil: 'Verbal', porcentaje: 70, confianza: 80, duracion: '3:00', fijaciones: 21, sacadas: 29, duracionMedia: 221 },
-  { id: 6, fecha: '05 abr 2026', hora: '09:30 am', perfil: 'Visual', porcentaje: 84, confianza: 88, duracion: '3:15', fijaciones: 33, sacadas: 24, duracionMedia: 334 },
-]
+import { useAuth } from '../../context/AuthContext'
+import { historialLocal } from '../../services/localResultados'
 
 export default function HistorialPage() {
   const navigate = useNavigate()
+  const { usuario } = useAuth()
   const [filtro, setFiltro] = useState('todos')
   const [seleccionado, setSeleccionado] = useState(null)
 
-  const datos = filtro === 'todos'
-    ? HISTORIAL_DATA
-    : HISTORIAL_DATA.filter(h => h.perfil.toLowerCase() === filtro)
+  // Más reciente primero
+  const historialCompleto = usuario?.id
+    ? [...historialLocal(usuario.id)].reverse()
+    : []
 
-  const totalPruebas = HISTORIAL_DATA.length
-  const visuales = HISTORIAL_DATA.filter(h => h.perfil === 'Visual').length
-  const confPromedio = Math.round(HISTORIAL_DATA.reduce((a, b) => a + b.confianza, 0) / totalPruebas)
-  const ultima = HISTORIAL_DATA[0]
+  const datos = filtro === 'todos'
+    ? historialCompleto
+    : historialCompleto.filter(h => h.perfil.toLowerCase() === filtro)
+
+  const totalPruebas = historialCompleto.length
+  const visuales = historialCompleto.filter(h => h.perfil === 'Visual').length
+  const confPromedio = totalPruebas > 0
+    ? Math.round(historialCompleto.reduce((a, b) => a + b.confianza, 0) / totalPruebas)
+    : 0
+  const ultima = historialCompleto[0]
+
+  if (totalPruebas === 0) {
+    return (
+      <EstudianteLayout>
+        <div className="flex flex-col items-center justify-center h-64 gap-4">
+          <p className="text-sm" style={{ color: '#1F252E' }}>
+            Aún no has realizado ninguna prueba biométrica.
+          </p>
+          <button
+            onClick={() => navigate('/estudiante/prueba')}
+            className="px-6 py-2.5 rounded-full text-sm font-semibold"
+            style={{ backgroundColor: '#1F252E', color: '#9FE1CB' }}
+          >
+            Realizar mi primera prueba
+          </button>
+        </div>
+      </EstudianteLayout>
+    )
+  }
 
   return (
     <EstudianteLayout>
@@ -36,7 +55,11 @@ export default function HistorialPage() {
             { label: 'TOTAL DE PRUEBAS', valor: totalPruebas, sub: 'Realizadas' },
             { label: 'PERFIL DOMINANTE', valor: 'Visual', sub: `En ${visuales} de ${totalPruebas} pruebas` },
             { label: 'CONFIANZA PROMEDIO', valor: `${confPromedio}%`, sub: 'Modelo CNN + XGBoost' },
-            { label: 'ÚLTIMA PRUEBA', valor: ultima.fecha, sub: `Perfil ${ultima.perfil} · ${ultima.porcentaje}%` },
+            { 
+              label: 'ÚLTIMA PRUEBA', 
+              valor: new Date(ultima.fecha).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' }), 
+              sub: `Perfil ${ultima.perfil} · ${ultima.porcentaje}%` 
+            },
           ].map((s) => (
             <div key={s.label} className="rounded-2xl p-4"
               style={{ backgroundColor: '#1F252E' }}>
@@ -92,8 +115,12 @@ export default function HistorialPage() {
             >
               <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>{idx + 1}</p>
               <div>
-                <p className="text-xs font-medium" style={{ color: '#FFFFFF' }}>{item.fecha}</p>
-                <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>{item.hora}</p>
+                <p className="text-xs font-medium" style={{ color: '#FFFFFF' }}>
+                  {new Date(item.fecha).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })}
+                </p>
+                <p className="text-xs" style={{ color: 'rgba(255,255,255,0.4)' }}>
+                  {new Date(item.fecha).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' })}
+                </p>
               </div>
               <span
                 className="text-xs font-medium px-3 py-1 rounded-full w-fit"
@@ -154,7 +181,7 @@ export default function HistorialPage() {
                 Perfil {seleccionado.perfil} · {seleccionado.porcentaje}%
               </h3>
               <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
-                {seleccionado.fecha} · {seleccionado.hora} · Confianza {seleccionado.confianza}%
+                {new Date(seleccionado.fecha).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' })} · {new Date(seleccionado.fecha).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit' })} · Confianza {seleccionado.confianza}%
               </p>
               <div className="flex items-center gap-2 mt-2 w-fit px-2 py-1 rounded"
                 style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>

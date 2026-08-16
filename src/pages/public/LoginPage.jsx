@@ -23,7 +23,7 @@ const handleSubmit = async (e) => {
     const rol = await login(form.codigo, form.contrasena)
     if (rol === 'estudiante') navigate('/estudiante/inicio')
     else if (rol === 'docente') navigate('/docente/inicio')
-  } catch (err) {
+  } catch  {
     alert('Código o contraseña incorrectos')
   }
 }
