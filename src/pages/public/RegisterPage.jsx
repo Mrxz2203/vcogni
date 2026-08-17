@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import cogni from '../../assets/cogni.png'
-import registerImg from '../../assets/register.png'
+import registerImg from '../../assets/Register.png' 
 import { useAuth } from '../../context/AuthContext'
 
 export default function RegisterPage() {
@@ -33,7 +33,7 @@ export default function RegisterPage() {
       alert('Registro exitoso. Ahora inicia sesión.')
       navigate('/login')
     } catch {
-      alert('Error al registrarse. El código ya puede estar en uso.')
+      alert('Error al registrarse. El código ya puede estar o está en uso.')
     }
   }
 
