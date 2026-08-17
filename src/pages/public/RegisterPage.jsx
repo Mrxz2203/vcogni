@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import cogni from '../../assets/cogni.png'
-import registerImg from '../../assets/Register.png'
+import registerImg from '../../assets/register.png'
 import { useAuth } from '../../context/AuthContext'
 
 export default function RegisterPage() {
@@ -20,29 +20,32 @@ export default function RegisterPage() {
 
   const { registro } = useAuth()
 
-const handleSubmit = async (e) => {
-  e.preventDefault()
-  try {
-    await registro({
-  nombre: form.nombre,
-  codigo: form.codigo,
-  contrasena: form.contrasena,
-  rol: rol,
-  carrera: form.carrera || null
-})
-    alert('Registro exitoso. Ahora inicia sesión.')
-    navigate('/login')
-  } catch {
-  alert('Error al registrarse. El código ya puede estar en uso.')
-}
-}
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      await registro({
+        nombre: form.nombre,
+        codigo: form.codigo,
+        contrasena: form.contrasena,
+        rol: rol,
+        carrera: form.carrera || null
+      })
+      alert('Registro exitoso. Ahora inicia sesión.')
+      navigate('/login')
+    } catch {
+      alert('Error al registrarse. El código ya puede estar en uso.')
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#E1F5EE' }}>
-      
+
       {/* NAVBAR compacto */}
-      <nav className="fixed top-0 left-0 w-full flex items-center justify-between px-12 py-2 bg-[#E1F5EE] z-50">
-        <img src={cogni} alt="Logo" className="w-20 h-20 object-contain cursor-pointer"
+      <nav
+        className="fixed top-0 left-0 w-full flex items-center justify-between px-12 py-2 z-50"
+        style={{ backgroundColor: '#1F252E', animation: 'fadeInDown 0.6s ease-out both' }}
+      >
+        <img src={cogni} alt="Logo" className="w-16 h-16 object-contain cursor-pointer"
           onClick={() => navigate('/')} />
         <div className="flex gap-4">
           <button
@@ -55,7 +58,7 @@ const handleSubmit = async (e) => {
           <button
             onClick={() => navigate('/login')}
             className="px-6 py-2 rounded-full text-sm font-medium"
-            style={{ backgroundColor: '#1F252E', color: '#FFFFFF' }}
+            style={{ backgroundColor: '#9FE1CB', color: '#1F252E' }}
           >
             Iniciar Sesión
           </button>
@@ -64,9 +67,12 @@ const handleSubmit = async (e) => {
 
       {/* CONTENIDO sin exceso de padding */}
       <div className="flex flex-1 pt-24 px-12 gap-12 items-center">
-        
+
         {/* IZQUIERDA */}
-        <div className="flex-1 flex flex-col justify-center max-w-md">
+        <div
+          className="flex-1 flex flex-col justify-center max-w-md"
+          style={{ animation: 'fadeInLeft 0.7s ease-out 0.2s both' }}
+        >
           <h2 className="text-4xl font-bold mb-2 text-[#1F252E]">
             Conoce cómo aprendes,
           </h2>
@@ -77,9 +83,12 @@ const handleSubmit = async (e) => {
         </div>
 
         {/* DERECHA — FORMULARIO */}
-        <div className="flex-1 flex justify-center">
+        <div
+          className="flex-1 flex justify-center"
+          style={{ animation: 'fadeInRight 0.7s ease-out 0.4s both' }}
+        >
           <div className="w-full max-w-md bg-white rounded-2xl p-8 shadow-lg">
-            
+
             {/* SELECTOR DE ROL */}
             <div className="flex gap-3 mb-6">
               <button
@@ -130,22 +139,30 @@ const handleSubmit = async (e) => {
               />
 
               {rol === 'estudiante' && (
-                <select
-                  name="carrera"
-                  value={form.carrera}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
-                >
-                  <option value="">Ciencias de la comunicación</option>
-                  <option value="ingenieria_sistemas">Ingeniería de Sistemas</option>
-                  <option value="ingenieria_industrial">Ingeniería Industrial</option>
-                  <option value="administracion">Administración</option>
-                  <option value="contabilidad">Contabilidad</option>
-                  <option value="derecho">Derecho</option>
-                  <option value="medicina">Medicina</option>
-                  <option value="otra">Otra carrera</option>
-                </select>
-              )}
+  <div>
+    <label className="text-xs mb-1 block text-gray-500">
+      Carrera
+    </label>
+    <select
+      name="carrera"
+      value={form.carrera}
+      onChange={handleChange}
+      required
+      className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
+    >
+      <option value="" disabled>Selecciona tu carrera</option>
+      <option value="ingenieria_sistemas">Ingeniería de Sistemas</option>
+      <option value="ingenieria_industrial">Ingeniería Industrial</option>
+      <option value="administracion">Administración</option>
+      <option value="contabilidad">Contabilidad</option>
+      <option value="derecho">Derecho</option>
+      <option value="derecho">Ciencias de la comunicación</option>
+        <option value="derecho">Psicología</option>
+      <option value="medicina">Medicina</option>
+      <option value="otra">Otra</option>
+    </select>
+  </div>
+)}
 
               {/* BOTONES */}
               <div className="flex gap-3 mt-2">
@@ -180,9 +197,31 @@ const handleSubmit = async (e) => {
       </div>
 
       {/* FOOTER */}
-      <footer className="fixed bottom-0 left-0 w-full text-center py-3 text-sm bg-[#1F252E] text-white">
+      <footer
+        className="fixed bottom-0 left-0 w-full text-center py-2 text-xs"
+        style={{ backgroundColor: '#1F252E', color: '#FFFFFF', animation: 'fadeIn 0.8s ease-out 0.6s both' }}
+      >
         Copyright © 2026 · Todos los derechos reservados a V-COGNI
       </footer>
+
+      <style>{`
+        @keyframes fadeInDown {
+          from { opacity: 0; transform: translateY(-20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+          from { opacity: 0; transform: translateX(-30px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+          from { opacity: 0; transform: translateX(30px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+      `}</style>
     </div>
   )
 }

@@ -17,26 +17,29 @@ export default function LoginPage() {
 
   const { login } = useAuth()
 
-const handleSubmit = async (e) => {
-  e.preventDefault()
-  try {
-    const rol = await login(form.codigo, form.contrasena)
-    if (rol === 'estudiante') navigate('/estudiante/inicio')
-    else if (rol === 'docente') navigate('/docente/inicio')
-  } catch  {
-    alert('Código o contraseña incorrectos')
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    try {
+      const rol = await login(form.codigo, form.contrasena)
+      if (rol === 'estudiante') navigate('/estudiante/inicio')
+      else if (rol === 'docente') navigate('/docente/inicio')
+    } catch {
+      alert('Código o contraseña incorrectos')
+    }
   }
-}
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: '#E1F5EE' }}>
-      
+
       {/* NAVBAR */}
-      <nav className="fixed top-0 left-0 w-full flex items-center justify-between px-12 py-2 bg-[#E1F5EE] z-50">
+      <nav
+        className="fixed top-0 left-0 w-full flex items-center justify-between px-12 py-2 z-50"
+        style={{ backgroundColor: '#1F252E', animation: 'fadeInDown 0.6s ease-out both' }}
+      >
         <img
           src={cogni}
           alt="Logo"
-          className="w-20 h-20 object-contain cursor-pointer"
+          className="w-16 h-16 object-contain cursor-pointer"
           onClick={() => navigate('/')}
         />
         <div className="flex gap-4">
@@ -50,7 +53,7 @@ const handleSubmit = async (e) => {
           <button
             onClick={() => navigate('/login')}
             className="px-6 py-2 rounded-full text-sm font-medium"
-            style={{ backgroundColor: '#1F252E', color: '#FFFFFF' }}
+            style={{ backgroundColor: '#9FE1CB', color: '#1F252E' }}
           >
             Iniciar Sesión
           </button>
@@ -59,9 +62,12 @@ const handleSubmit = async (e) => {
 
       {/* CONTENIDO */}
       <div className="flex flex-1 pt-24 px-12 gap-12 items-center">
-        
+
         {/* IZQUIERDA */}
-        <div className="flex-1 flex flex-col items-start max-w-md">
+        <div
+          className="flex-1 flex flex-col items-start max-w-md"
+          style={{ animation: 'fadeInLeft 0.7s ease-out 0.2s both' }}
+        >
           {/* Texto arriba */}
           <h2 className="text-3xl font-bold mb-12 text-[#1F252E]">
             ¡Inicia sesión para <br /> empezar a explorar!
@@ -78,9 +84,12 @@ const handleSubmit = async (e) => {
         </div>
 
         {/* DERECHA — FORMULARIO */}
-        <div className="flex-1 flex justify-center">
+        <div
+          className="flex-1 flex justify-center"
+          style={{ animation: 'fadeInRight 0.7s ease-out 0.4s both' }}
+        >
           <div className="w-full max-w-md bg-white rounded-2xl p-8 shadow-lg">
-            
+
             <h3 className="text-xl font-semibold mb-6 text-[#1F252E]">
               Bienvenido de vuelta
             </h3>
@@ -138,9 +147,31 @@ const handleSubmit = async (e) => {
       </div>
 
       {/* FOOTER */}
-      <footer className="fixed bottom-0 left-0 w-full text-center py-3 text-sm bg-[#1F252E] text-white">
+      <footer
+        className="fixed bottom-0 left-0 w-full text-center py-2 text-xs"
+        style={{ backgroundColor: '#1F252E', color: '#FFFFFF', animation: 'fadeIn 0.8s ease-out 0.6s both' }}
+      >
         Copyright © 2026 · Todos los derechos reservados a V-COGNI
       </footer>
+
+      <style>{`
+        @keyframes fadeInDown {
+          from { opacity: 0; transform: translateY(-20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+          from { opacity: 0; transform: translateX(-30px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+          from { opacity: 0; transform: translateX(30px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+      `}</style>
     </div>
   )
 }
