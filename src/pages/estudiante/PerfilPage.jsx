@@ -251,12 +251,12 @@ const [form, setForm] = useState(() => {
           {editando && (
             <div className="flex gap-3">
               <button
-                type="submit"
-                className="flex-1 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-90"
-                style={{ backgroundColor: '#9FE1CB', color: '#1F252E' }}
-              >
-                Guardar cambios
-              </button>
+  type="submit"
+  className="flex-1 py-2.5 rounded-full text-sm font-semibold transition hover:opacity-90 shadow-md"
+  style={{ backgroundColor: '#1F252E', color: '#9FE1CB' }}
+>
+  Guardar cambios
+</button>
               <button
                 type="button"
                 onClick={() => setEditando(false)}

@@ -24,9 +24,46 @@ conectan todos los vértices con el menor costo posible. El algoritmo de Kruskal
 ordena las aristas por peso y las agrega siempre que no formen un ciclo. 
 El de Prim crece desde un vértice inicial seleccionando siempre la arista 
 de menor peso disponible. Ambos algoritmos producen el mismo resultado 
-pero difieren en su enfoque de implementación y eficiencia según el tipo de grafo.`
+pero difieren en su enfoque de implementación y eficiencia según el tipo de grafo.
 
-const DURACION_SESION = 180 // 3 minutos
+La complejidad temporal de Kruskal es O(E log E), donde E es el número de aristas,
+debido principalmente al costo de ordenarlas. Prim, en cambio, con una implementación
+basada en heap binario, alcanza O(E log V), lo que lo hace más eficiente en grafos
+densos donde el número de aristas es mucho mayor al de vértices.
+
+Ambos algoritmos son ejemplos clásicos de estrategias voraces (greedy), donde en
+cada paso se toma la decisión localmente óptima con la esperanza de que esto
+conduzca a una solución globalmente óptima. En el caso de los árboles de expansión
+mínima, esta propiedad greedy está matemáticamente demostrada mediante la
+propiedad de corte (cut property) de la teoría de grafos.
+
+Las aplicaciones prácticas de estos algoritmos van desde el diseño de redes de
+telecomunicaciones hasta la planificación de rutas de transporte, pasando por
+el análisis de circuitos eléctricos y la agrupación de datos (clustering) en
+aprendizaje automático.`
+
+const INSIGHTS = {
+  Visual: {
+    resumen: 'Completaste la prueba con un patrón de fijaciones prolongadas y sacadas espaciadas, características asociadas al procesamiento visual-espacial de la información.',
+    significado: 'Los estudiantes con perfil Visual tienden a construir representaciones mentales a partir de imágenes, diagramas y relaciones espaciales, procesando el contenido de forma simultánea antes que secuencial.',
+    recomendaciones: [
+      'Prioriza diagramas, mapas conceptuales y esquemas al estudiar',
+      'Convierte apuntes extensos en resúmenes visuales o infografías',
+      'Usa colores y códigos visuales para organizar la información',
+    ],
+  },
+  Verbal: {
+    resumen: 'Completaste la prueba con un patrón de fijaciones breves y sacadas frecuentes, características asociadas al procesamiento lingüístico-secuencial de la información.',
+    significado: 'Los estudiantes con perfil Verbal tienden a comprender mejor el contenido a través de la lectura, la escucha y la argumentación escrita, procesando la información de forma secuencial y analítica.',
+    recomendaciones: [
+      'Prioriza lecturas, resúmenes escritos y explicaciones verbales',
+      'Explica el contenido en voz alta o discútelo con otras personas',
+      'Toma apuntes detallados en lugar de solo esquemas visuales',
+    ],
+  },
+}
+
+const DURACION_SESION = 120 // 1 minuto — ajustado al largo del texto de lectura
 
 // ─── COMPONENTE PRINCIPAL ─────────────────────────────
 export default function PruebaPage() {
@@ -609,6 +646,7 @@ function Resultado({ metricas }) {
   const { usuario } = useAuth()
   const perfil = (metricas?.duracionMedia ?? 0) > 250 ? 'Visual' : 'Verbal'
   const porcentaje = perfil === 'Visual' ? 87 : 62
+  const colorPerfil = perfil === 'Visual' ? '#9FE1CB' : '#a89ff5'
 
   // Guarda el resultado una sola vez al montar el componente
   const [resultado] = useState(() =>
@@ -630,7 +668,7 @@ function Resultado({ metricas }) {
             </p>
             <h2 className="text-xl font-bold" style={{ color: '#FFFFFF' }}>
               Tu perfil cognitivo es{' '}
-              <span style={{ color: '#9FE1CB' }}>{perfil}</span>
+              <span style={{ color: colorPerfil }}>{perfil}</span>
             </h2>
             <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.5)' }}>
               {new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' })} · WebGazer.js
@@ -651,12 +689,12 @@ function Resultado({ metricas }) {
               CLASIFICACIÓN COGNITIVA
             </p>
             <div className="flex items-center gap-3 mb-4">
-              <p className="text-4xl font-bold" style={{ color: '#9FE1CB' }}>{porcentaje}%</p>
+              <p className="text-4xl font-bold" style={{ color: colorPerfil }}>{porcentaje}%</p>
               <p className="text-sm" style={{ color: '#FFFFFF' }}>Perfil {perfil}</p>
             </div>
             <div className="h-2 rounded-full mb-2" style={{ backgroundColor: 'rgba(159,225,203,0.2)' }}>
               <div className="h-2 rounded-full"
-                style={{ width: `${porcentaje}%`, backgroundColor: '#9FE1CB' }} />
+                style={{ width: `${porcentaje}%`, backgroundColor: colorPerfil }} />
             </div>
             <div className="h-2 rounded-full" style={{ backgroundColor: 'rgba(159,225,203,0.2)' }}>
               <div className="h-2 rounded-full"
@@ -686,19 +724,38 @@ function Resultado({ metricas }) {
         </div>
 
         {/* INSIGHT */}
-        <div className="rounded-2xl p-5 flex gap-3"
-          style={{ backgroundColor: 'rgba(31,37,46,0.1)' }}>
-          <span className="text-xl">💡</span>
-          <div>
-            <p className="text-sm font-semibold mb-1" style={{ color: '#1F252E' }}>
-              ¿Qué significa ser un estudiante {perfil}?
-            </p>
-            <p className="text-xs leading-relaxed" style={{ color: '#1F252E', opacity: 0.7 }}>
-              {perfil === 'Visual'
-                ? 'Tu patrón de fijaciones largas capturado por WebGazer indica que procesas mejor la información en formato gráfico: diagramas, mapas conceptuales y videos.'
-                : 'Tu patrón de gaze indica que procesas mejor la información en formato textual y auditivo: lecturas, explicaciones y discusiones.'}
-            </p>
+        <div className="rounded-2xl p-5 flex flex-col gap-4"
+          style={{ backgroundColor: '#1F252E', borderLeft: `4px solid ${colorPerfil}` }}>
+
+          <div className="flex gap-3">
+            <span className="text-xl">💡</span>
+            <div>
+              <p className="text-sm font-semibold mb-1" style={{ color: colorPerfil }}>
+                ¿Qué significa tu resultado como estudiante {perfil}?
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                {INSIGHTS[perfil].resumen}
+              </p>
+              <p className="text-xs leading-relaxed mt-2" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                {INSIGHTS[perfil].significado}
+              </p>
+            </div>
           </div>
+
+          <div className="pl-8">
+            <p className="text-xs font-medium mb-2" style={{ color: 'rgba(159,225,203,0.6)' }}>
+              RECOMENDACIONES PARA TU ESTUDIO
+            </p>
+            <ul className="flex flex-col gap-1.5">
+              {INSIGHTS[perfil].recomendaciones.map((rec) => (
+                <li key={rec} className="text-xs flex items-start gap-2" style={{ color: 'rgba(255,255,255,0.6)' }}>
+                  <span style={{ color: colorPerfil }}>•</span>
+                  {rec}
+                </li>
+              ))}
+            </ul>
+          </div>
+
         </div>
 
         {/* BOTONES */}
