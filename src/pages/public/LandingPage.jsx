@@ -44,7 +44,7 @@ export default function LandingPage() {
           style={{ animation: 'fadeInLeft 0.7s ease-out 0.2s both' }}
         >
           <h1 className="text-5xl font-bold leading-tight mb-6 text-[#1F252E]">
-            Identifica el <span className="text-[#1F252E]">estilo cognitivo</span> de tus estudiantes en tiempo real
+            Identifica tu <span className="text-[#1F252E]">estilo cognitivo</span>  en tiempo real
           </h1>
           <p className="text-base mb-10 leading-relaxed text-[#1F252E] opacity-80">
             V-COGNI analiza el comportamiento visual mediante webcam estándar

@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext'
 
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const [rol, setRol] = useState('estudiante')
+  
   const [form, setForm] = useState({
     nombre: '',
     codigo: '',
@@ -24,12 +24,12 @@ export default function RegisterPage() {
     e.preventDefault()
     try {
       await registro({
-        nombre: form.nombre,
-        codigo: form.codigo,
-        contrasena: form.contrasena,
-        rol: rol,
-        carrera: form.carrera || null
-      })
+  nombre: form.nombre,
+  codigo: form.codigo,
+  contrasena: form.contrasena,
+  rol: 'estudiante',
+  carrera: form.carrera || null
+})
       alert('Registro exitoso. Ahora inicia sesión.')
       navigate('/login')
     } catch {
@@ -89,28 +89,7 @@ export default function RegisterPage() {
         >
           <div className="w-full max-w-md bg-white rounded-2xl p-8 shadow-lg">
 
-            {/* SELECTOR DE ROL */}
-            <div className="flex gap-3 mb-6">
-              <button
-                onClick={() => setRol('estudiante')}
-                className={`flex-1 flex flex-col items-center gap-1 py-3 rounded-xl border-2 transition-all ${
-                  rol === 'estudiante' ? 'border-[#1F252E] bg-green-50' : 'border-gray-200 bg-white'
-                }`}
-              >
-                <span className="text-xl">🎓</span>
-                <span className="text-sm font-medium text-[#1F252E]">Estudiante</span>
-              </button>
-              <button
-                onClick={() => setRol('docente')}
-                className={`flex-1 flex flex-col items-center gap-1 py-3 rounded-xl border-2 transition-all ${
-                  rol === 'docente' ? 'border-[#1F252E] bg-green-50' : 'border-gray-200 bg-white'
-                }`}
-              >
-                <span className="text-xl">📋</span>
-                <span className="text-sm font-medium text-[#1F252E]">Docente</span>
-              </button>
-            </div>
-
+            
             {/* FORMULARIO */}
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <input
@@ -136,34 +115,30 @@ export default function RegisterPage() {
                 value={form.contrasena}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
-              />
-
-              {rol === 'estudiante' && (
-  <div>
-    <label className="text-xs mb-1 block text-gray-500">
-      Carrera
-    </label>
-    <select
-      name="carrera"
-      value={form.carrera}
-      onChange={handleChange}
-      required
-      className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
-    >
-      <option value="" disabled>Selecciona tu carrera</option>
-      <option value="ingenieria_sistemas">Ingeniería de Sistemas</option>
-      <option value="ingenieria_industrial">Ingeniería Industrial</option>
-      <option value="administracion">Administración</option>
-      <option value="contabilidad">Contabilidad</option>
-      <option value="derecho">Derecho</option>
-      <option value="derecho">Ciencias de la comunicación</option>
-        <option value="derecho">Psicología</option>
-      <option value="medicina">Medicina</option>
-      <option value="otra">Otra</option>
-    </select>
-  </div>
-)}
-
+              />       
+<div>
+  <label className="text-xs mb-1 block text-gray-500">
+    Carrera
+  </label>
+  <select
+    name="carrera"
+    value={form.carrera}
+    onChange={handleChange}
+    required
+    className="w-full px-4 py-2.5 rounded-lg border text-sm outline-none border-gray-300"
+  >
+    <option value="" disabled>Selecciona tu carrera</option>
+    <option value="ingenieria_sistemas">Ingeniería de Sistemas</option>
+    <option value="ingenieria_industrial">Ingeniería Industrial</option>
+    <option value="administracion">Administración</option>
+    <option value="contabilidad">Contabilidad</option>
+    <option value="derecho">Derecho</option>
+    <option value="comunicaciones">Ciencias de la comunicación</option>
+    <option value="psicologia">Psicología</option>
+    <option value="medicina">Medicina</option>
+    <option value="otra">Otra</option>
+  </select>
+</div>
               {/* BOTONES */}
               <div className="flex gap-3 mt-2">
                 <button
